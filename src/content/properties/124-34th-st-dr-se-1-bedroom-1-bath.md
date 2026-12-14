@@ -6,7 +6,7 @@ beds: 1
 baths: 1
 garage: false
 price: "Call for Pricing"
-available: true
+available: false
 featured: false
 summary: "Convenient Location Close to Lindale Mall and Bus Route."
 features: ["Central Air Conditioning", "Central Heat", "Laundry Facilities On-site"]
