@@ -9,7 +9,7 @@ garage: false
 price: Call for Pricing
 available: false
 featured: false
-summary: Temporary CMS workflow test. Not a real rental.
+summary: Temporary CMS workflow test, edited successfully. Not a real rental.
 address: TEST ADDRESS - NOT A REAL RENTAL
 images: []
 ---
