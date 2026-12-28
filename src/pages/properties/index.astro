@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPublishedProperties } from '../../data/properties';
 import { getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
@@ -9,7 +9,7 @@ import CtaBand from '../../components/CtaBand.astro';
 import { url } from '../../data/site';
 
 const typeOrder = ['Apartment', 'Townhouse', 'House', 'Commercial'];
-const all = (await getCollection('properties')).sort(
+const all = (await getPublishedProperties()).sort(
   (a, b) =>
     Number(b.data.featured) - Number(a.data.featured) ||
     Number(b.data.available) - Number(a.data.available) ||
@@ -22,11 +22,11 @@ const types = typeOrder.filter((t) => all.some((p) => p.data.type === t));
 const features = [...new Set(all.flatMap((p) => p.data.features))].sort();
 
 const points = await Promise.all(
-  all.map(async (p) => ({
+  all.filter((p) => p.data.location).map(async (p) => ({
     id: p.id,
     title: p.data.title,
-    lat: p.data.location.lat,
-    lng: p.data.location.lng,
+    lat: p.data.location!.lat,
+    lng: p.data.location!.lng,
     href: url(`properties/${p.id}/`),
     thumb: (await getImage({ src: p.data.images[0], width: 160, format: 'webp' })).src,
     meta: `${p.data.address.split(',')[0]} · ${p.data.type}${p.data.beds ? ` · ${p.data.beds} bd · ${p.data.baths} ba` : ''}`,

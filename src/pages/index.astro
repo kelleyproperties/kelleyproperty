@@ -1,23 +1,23 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
+import { getPublishedProperties } from '../data/properties';
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import PropertyCard from '../components/PropertyCard.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { company, url } from '../data/site';
-import sideImg from '../assets/properties/village-1-bedroom-1-bath-units/01.jpg';
-import sideImg2 from '../assets/properties/colonial-house/06.jpg';
 import vacationImg from '../assets/vacation/waters-edge/04.jpg';
 
-const all = await getCollection('properties');
+const all = await getPublishedProperties();
+const sideImg = all.find((p) => p.id === 'village-1-bedroom-1-bath-units')?.data.images[0] ?? all[0]?.data.images[0];
+const sideImg2 = all.find((p) => p.id === 'colonial-house')?.data.images[5] ?? all[1]?.data.images[0];
 const featured = all.filter((p) => p.data.featured).slice(0, 6);
 const cities = ['Cedar Rapids', 'Marion', 'Hiawatha'] as const;
 const cityCount = (c: string) => all.filter((p) => p.data.city === c).length;
 const cityImage = {
-  'Cedar Rapids': all.find((p) => p.id === 'lamplight-terrace')!.data.images[0],
-  Marion: all.find((p) => p.id === 'wedgewood-apartments')!.data.images[0],
-  Hiawatha: all.find((p) => p.id === 'camelot-apartments')!.data.images[0],
+  'Cedar Rapids': (all.find((p) => p.id === 'lamplight-terrace') ?? all.find((p) => p.data.city === 'Cedar Rapids'))?.data.images[0],
+  Marion: (all.find((p) => p.id === 'wedgewood-apartments') ?? all.find((p) => p.data.city === 'Marion'))?.data.images[0],
+  Hiawatha: (all.find((p) => p.id === 'camelot-apartments') ?? all.find((p) => p.data.city === 'Hiawatha'))?.data.images[0],
 };
 const types = [...new Set(all.map((p) => p.data.type))];
 
@@ -26,7 +26,7 @@ const uniq = <T extends { src: string }>(imgs: T[]) => [...new Map(imgs.map((i) 
 const photoPool = all.filter((p) => p.id !== '6800-devonshire-dr-ne');
 const exteriors = uniq(photoPool.map((p) => p.data.images[0]));
 // Each row starts at a different point in the list so neighbouring rows don't line up.
-const heroRows = [0, 4, 8, 12].map((offset) => [...exteriors.slice(offset % exteriors.length), ...exteriors.slice(0, offset % exteriors.length)]);
+const heroRows = exteriors.length ? [0, 4, 8, 12].map((offset) => [...exteriors.slice(offset % exteriors.length), ...exteriors.slice(0, offset % exteriors.length)]) : [];
 
 const reasons = [
   { icon: 'home', title: 'Something for Everyone', text: 'One-bedroom apartments to single-family homes — 1, 2 and 3 bedroom options in neighborhoods all over the metro.' },
@@ -137,8 +137,8 @@ const reasons = [
   <section class="section bg-sand">
     <div class="container-x grid items-center gap-16 lg:grid-cols-2">
       <div class="reveal relative">
-        <Image src={sideImg} alt="Village apartments with private balconies" widths={[600, 900]} sizes="(min-width:1024px) 45vw, 100vw" class="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-2xl shadow-brand-950/15" />
-        <Image src={sideImg2} alt="Living room at Colonial House" widths={[300, 500]} sizes="250px" class="absolute -bottom-10 -right-4 hidden aspect-square w-56 rounded-3xl border-8 border-sand object-cover shadow-xl sm:block" />
+        {sideImg && <Image src={sideImg} alt="" widths={[600, 900]} sizes="(min-width:1024px) 45vw, 100vw" class="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-2xl shadow-brand-950/15" />}
+        {sideImg2 && <Image src={sideImg2} alt="" widths={[300, 500]} sizes="250px" class="absolute -bottom-10 -right-4 hidden aspect-square w-56 rounded-3xl border-8 border-sand object-cover shadow-xl sm:block" />}
         <div class="absolute -left-4 top-8 hidden rounded-2xl bg-white p-4 shadow-xl sm:block">
           <p class="font-display text-3xl font-extrabold text-brand-700">{company.yearsInBusiness}</p>
           <p class="text-xs font-medium text-slate-500">years of quality,<br />price &amp; service</p>
@@ -175,7 +175,7 @@ const reasons = [
       <div class="mt-12 grid gap-6 md:grid-cols-3">
         {cities.map((c, i) => (
           <a href={url(`properties/?city=${encodeURIComponent(c)}`)} class="reveal group relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-3xl p-8 text-white shadow-lg transition hover:-translate-y-1 hover:shadow-2xl" style={`transition-delay:${i * 90}ms`}>
-            <Image src={cityImage[c]} alt="" widths={[400, 700]} sizes="(min-width:768px) 33vw, 100vw" class="absolute inset-0 -z-10 size-full object-cover transition duration-700 group-hover:scale-105" />
+            {cityImage[c] && <Image src={cityImage[c]} alt="" widths={[400, 700]} sizes="(min-width:768px) 33vw, 100vw" class="absolute inset-0 -z-10 size-full object-cover transition duration-700 group-hover:scale-105" />}
             <div class="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/95 via-brand-950/50 to-transparent"></div>
             <p class="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand-200"><Icon name="pin" class="size-3.5" /> Iowa</p>
             <h3 class="mt-1 text-3xl font-bold !text-white">{c}</h3>

@@ -1,13 +1,14 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPublishedProperties } from '../data/properties';
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import FormShell from '../components/FormShell.astro';
 import Icon from '../components/Icon.astro';
 import { company, url } from '../data/site';
-import bg from '../assets/properties/apache-park-apartments/01.jpg';
 
-const properties = (await getCollection('properties')).map((p) => `${p.data.title} (${p.data.city})`).sort();
+const all = await getPublishedProperties();
+const properties = all.map((p) => `${p.data.title} (${p.data.city})`).sort();
+const bg = (all.find((p) => p.id === 'apache-park-apartments') ?? all[0])?.data.images[0];
 const steps = [
   { icon: 'search', title: 'Find your home', text: 'Browse our rentals or call us to hear about current availability.' },
   { icon: 'file', title: 'Apply', text: 'Complete the online application below or download the PDF.' },

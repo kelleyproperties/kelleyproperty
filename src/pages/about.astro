@@ -1,15 +1,15 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
+import { getPublishedProperties } from '../data/properties';
 import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { company } from '../data/site';
-import img1 from '../assets/properties/monarch-estate-apartments/01.jpg';
-import img2 from '../assets/properties/lancer-2/01.jpg';
 
-const all = await getCollection('properties');
+const all = await getPublishedProperties();
+const img1 = (all.find((p) => p.id === 'monarch-estate-apartments') ?? all[0])?.data.images[0];
+const img2 = (all.find((p) => p.id === 'lancer-2') ?? all[1])?.data.images[0];
 const values = [
   { icon: 'star', title: 'Quality', text: 'Well-kept buildings and homes in convenient, established neighborhoods.' },
   { icon: 'home', title: 'Price', text: 'The best rentals at the lowest prices in the Cedar Rapids, Marion and Hiawatha area.' },
@@ -32,9 +32,9 @@ const values = [
         </div>
       </div>
       <div class="reveal relative grid grid-cols-5 gap-4">
-        <Image src={img1} alt="Monarch Estates apartments" widths={[500, 800]} sizes="(min-width:1024px) 30vw, 60vw" class="col-span-3 aspect-[3/4] w-full rounded-3xl object-cover shadow-xl" />
+        {img1 && <Image src={img1} alt="" widths={[500, 800]} sizes="(min-width:1024px) 30vw, 60vw" class="col-span-3 aspect-[3/4] w-full rounded-3xl object-cover shadow-xl" />}
         <div class="col-span-2 flex flex-col gap-4 pt-12">
-          <Image src={img2} alt="Lancer townhomes" widths={[300, 500]} sizes="20vw" class="aspect-square w-full rounded-3xl object-cover shadow-xl" />
+          {img2 && <Image src={img2} alt="" widths={[300, 500]} sizes="20vw" class="aspect-square w-full rounded-3xl object-cover shadow-xl" />}
           <div class="rounded-3xl bg-brand-700 p-5 text-white">
             <p class="font-display text-3xl font-extrabold">{company.units}</p>
             <p class="text-sm text-brand-100">units across the Corridor</p>

@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import defaultBg from '../assets/properties/camelot-apartments/01.jpg';
+import { getPublishedProperties } from '../data/properties';
 
 interface Props {
   eyebrow?: string;
@@ -9,11 +9,13 @@ interface Props {
   lead?: string;
   image?: ImageMetadata;
 }
-const { eyebrow, title, lead, image = defaultBg } = Astro.props;
+const { eyebrow, title, lead } = Astro.props;
+const properties = Astro.props.image ? [] : await getPublishedProperties();
+const image = Astro.props.image ?? (properties.find((p) => p.id === 'camelot-apartments') ?? properties[0])?.data.images[0];
 ---
 
 <section class="relative isolate overflow-hidden bg-brand-950">
-  <Image src={image} alt="" widths={[800, 1200]} sizes="100vw" class="absolute inset-0 -z-10 size-full object-cover opacity-30" loading="eager" />
+  {image && <Image src={image} alt="" widths={[800, 1200]} sizes="100vw" class="absolute inset-0 -z-10 size-full object-cover opacity-30" loading="eager" />}
   <div class="absolute inset-0 -z-10 bg-gradient-to-r from-brand-950 via-brand-950/85 to-brand-900/40"></div>
   <div class="container-x py-16 sm:py-20">
     {eyebrow && <p class="eyebrow !text-brand-300 animate-fade-up">{eyebrow}</p>}

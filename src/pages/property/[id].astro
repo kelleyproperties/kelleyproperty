@@ -1,9 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPublishedProperties } from '../../data/properties';
 import Redirect from '../../components/Redirect.astro';
 
 export async function getStaticPaths() {
-  return (await getCollection('properties')).map((p) => ({ params: { id: p.id } }));
+  return (await getPublishedProperties()).map((p) => ({ params: { id: p.id } }));
 }
 const { id } = Astro.params;
 ---

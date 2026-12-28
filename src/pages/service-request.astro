@@ -4,8 +4,10 @@ import PageHero from '../components/PageHero.astro';
 import FormShell from '../components/FormShell.astro';
 import Icon from '../components/Icon.astro';
 import { company, residentPortal } from '../data/site';
-import bg from '../assets/properties/lancer/01.jpg';
+import { getPublishedProperties } from '../data/properties';
 
+const properties = await getPublishedProperties();
+const bg = (properties.find((p) => p.id === 'lancer') ?? properties[0])?.data.images[0];
 const floors = ['Main', 'Basement', '2nd Floor'];
 const locations = ['Bathroom', 'Bedroom', 'Closet', 'Common Room', 'Dining Area', 'Exterior', 'Garage', 'Kitchen', 'Laundry Room', 'Other'];
 const items = ['Air Conditioning', 'Appliances', 'Building Exterior', 'Dishwasher', 'Door', 'Dryer', 'Electrical', 'Faucets', 'Glass or Window', 'Gutters', 'Heating', 'Insects or Rodents', 'Keys', 'Landscaping or Grounds', 'Lights', 'Locks', 'Miscellaneous', 'Paint', 'Plumbing', 'Sink', 'Stove/Oven', 'Thermostat', 'Toilet', 'Tub', 'Washer', 'Water Leak', 'Water Other', 'Water Heater', 'Window', 'Window Screen', 'Other'];

@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
+import { getPublishedProperties } from '../../data/properties';
 import { Image, getImage } from 'astro:assets';
 import Layout from '../../layouts/Layout.astro';
 import Icon from '../../components/Icon.astro';
@@ -9,7 +10,7 @@ import FormShell from '../../components/FormShell.astro';
 import { company, url } from '../../data/site';
 
 export const getStaticPaths = (async () => {
-  const all = await getCollection('properties');
+  const all = await getPublishedProperties();
   return all.map((property) => ({ params: { id: property.id }, props: { property, all } }));
 }) satisfies GetStaticPaths;
 
@@ -35,7 +36,7 @@ const facts: { icon: IconName; label: string; value: string }[] = [
   ...(p.baths ? [{ icon: 'bath' as const, label: 'Bathrooms', value: String(p.baths) }] : []),
   { icon: 'car', label: 'Garage', value: p.garage ? (p.features.some((f) => /extra cost/i.test(f)) ? 'Available' : 'Included') : '—' },
 ];
-const point = { id: property.id, title: p.title, lat: p.location.lat, lng: p.location.lng, meta: p.address };
+const point = p.location && { id: property.id, title: p.title, lat: p.location.lat, lng: p.location.lng, meta: p.address };
 const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.address)}`;
 ---
 
@@ -128,7 +129,7 @@ const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${enco
           <p class="flex items-center gap-2 text-slate-700"><Icon name="pin" class="size-5 text-brand-600" /> {p.address}</p>
           <a href={directionsUrl} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline">Get directions <Icon name="external" class="size-4" /></a>
         </div>
-        <div id="detail-map" data-point={JSON.stringify(point)} class="mt-5 h-80 overflow-hidden rounded-3xl border border-slate-200"></div>
+        {point && <div id="detail-map" data-point={JSON.stringify(point)} class="mt-5 h-80 overflow-hidden rounded-3xl border border-slate-200"></div>}
       </section>
     </div>
 
