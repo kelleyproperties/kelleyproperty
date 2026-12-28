@@ -1,0 +1,59 @@
+backend:
+  name: github
+  repo: kelleyproperties/kelleyproperty
+  branch: main
+  auth_methods: [token]
+
+publish_mode: editorial_workflow
+media_folder: src/assets/properties
+public_folder: /src/assets/properties
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: properties
+    label: Rental listings
+    label_singular: Rental listing
+    folder: src/content/properties
+    media_folder: ../../assets/properties/{{slug}}
+    public_folder: ../../assets/properties/{{slug}}
+    create: true
+    slug: '{{slug}}'
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Publication, name: publication, widget: select, options: [published, draft, archived], default: published, hint: 'Draft and archived listings are hidden from the site after publishing this change.' }
+      - { label: City, name: city, widget: select, options: ['Cedar Rapids', Marion, Hiawatha] }
+      - { label: Type, name: type, widget: select, options: [Apartment, Townhouse, House, Commercial] }
+      - { label: Bedrooms, name: beds, widget: number, value_type: float, min: 0 }
+      - { label: Bathrooms, name: baths, widget: number, value_type: float, min: 0 }
+      - { label: Garage, name: garage, widget: boolean, default: false }
+      - { label: Price, name: price, widget: string, default: 'Call for Pricing' }
+      - { label: Available to rent, name: available, widget: boolean, default: false }
+      - { label: Featured, name: featured, widget: boolean, default: false }
+      - { label: Summary, name: summary, widget: text }
+      - { label: Amenities, name: features, widget: list, required: false }
+      - label: Schools
+        name: schools
+        widget: object
+        required: false
+        fields:
+          - { label: High school, name: high, widget: string }
+          - { label: Middle school, name: middle, widget: string }
+          - { label: Elementary school, name: elementary, widget: string }
+      - { label: Address, name: address, widget: string }
+      - label: Map coordinates
+        name: location
+        widget: object
+        required: false
+        hint: 'Leave both blank to omit the map pin.'
+        fields:
+          - { label: Latitude, name: lat, widget: number, value_type: float, min: -90, max: 90 }
+          - { label: Longitude, name: lng, widget: number, value_type: float, min: -180, max: 180 }
+      - label: Photos
+        name: images
+        widget: list
+        min: 1
+        hint: 'The first photo is the cover. Drag to reorder.'
+        field: { label: Photo, name: image, widget: image }
+      - { label: Legacy URL, name: legacyUrl, widget: string, required: false }
+      - { label: Description, name: body, widget: markdown }
